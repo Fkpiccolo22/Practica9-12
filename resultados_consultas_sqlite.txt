@@ -1,0 +1,119 @@
+                      info
+-------------------------------------------------
+=== CONSULTA 1: Ventas totales por anio y mes ===
+Anio  Mes  total_tickets  monto_total
+----  ---  -------------  -----------
+2025    1             80    153023.79
+2025    2             80    137195.91
+2025    3             84    141763.54
+2025    4             84    153208.66
+2025    5             88    164412.65
+2025    6             89    164146.45
+2025    7             81     159262.1
+2025    8             82    143618.99
+2025    9             80     148540.3
+2025   10             92    153051.44
+2025   11             84    143201.18
+2025   12             76    134539.76
+                           info
+-----------------------------------------------------------
+=== CONSULTA 2: Top 10 productos por cantidad de ventas ===
+ Cod_Barra      Nombre       Marca    veces_vendido  suma_tickets
+-----------  ------------  ---------  -------------  ------------
+75010000121  Articulo_121  Coca-Cola              9      23094.36
+75010000147  Articulo_147  Bimbo                  9      16936.41
+75010000253  Articulo_253  Colgate                9       15082.7
+75010000315  Articulo_315  PepsiCo                9      15588.69
+75010000424  Articulo_424  Colgate                9      14594.86
+75010000426  Articulo_426  Colgate                9      18819.42
+75010000480  Articulo_480  PepsiCo                9      18595.41
+75010000138  Articulo_138  Alpura                 8      10999.44
+75010000167  Articulo_167  Nestlé                 8      12753.37
+75010000216  Articulo_216  Colgate                8      13415.54
+                         info
+------------------------------------------------------
+=== CONSULTA 3: Clientes con mayor gasto acumulado ===
+Identificador    nombre_cliente    compras  gasto_total
+-------------  ------------------  -------  -----------
+41             Luis López               10      22403.4
+89             Francisco Flores          9     20252.73
+66             Pedro Sánchez             9     18994.48
+23             Luis González             9     18538.15
+50             Pedro Pérez               9     18427.44
+145            Alejandro López           7     17765.48
+115            Francisco Martínez        7     17498.67
+48             Carlos Rodríguez          9      17099.0
+140            Carmen Flores             9     16974.81
+129            Rosa González             6     16940.95
+                                 info
+----------------------------------------------------------------------
+=== CONSULTA 4: Productos con inventario total menor a 50 unidades ===
+ Cod_Barra      Nombre     stock_total
+-----------  ------------  -----------
+75010000071  Articulo_71            10
+75010000192  Articulo_192           10
+75010000243  Articulo_243           10
+75010000434  Articulo_434           10
+75010000317  Articulo_317           11
+75010000216  Articulo_216           12
+75010000268  Articulo_268           12
+75010000188  Articulo_188           13
+75010000470  Articulo_470           14
+75010000174  Articulo_174           16
+75010000152  Articulo_152           17
+75010000391  Articulo_391           17
+75010000175  Articulo_175           19
+75010000196  Articulo_196           19
+75010000199  Articulo_199           19
+75010000047  Articulo_47            20
+75010000117  Articulo_117           20
+75010000398  Articulo_398           20
+75010000101  Articulo_101           21
+75010000106  Articulo_106           21
+75010000360  Articulo_360           21
+75010000193  Articulo_193           22
+75010000094  Articulo_94            24
+75010000139  Articulo_139           25
+75010000049  Articulo_49            26
+75010000028  Articulo_28            27
+75010000143  Articulo_143           27
+75010000154  Articulo_154           27
+75010000277  Articulo_277           27
+75010000093  Articulo_93            28
+75010000293  Articulo_293           28
+75010000421  Articulo_421           30
+75010000156  Articulo_156           31
+75010000320  Articulo_320           32
+75010000010  Articulo_10            33
+75010000427  Articulo_427           34
+75010000011  Articulo_11            35
+75010000433  Articulo_433           35
+75010000466  Articulo_466           36
+75010000067  Articulo_67            37
+75010000052  Articulo_52            38
+75010000392  Articulo_392           38
+75010000155  Articulo_155           41
+75010000472  Articulo_472           41
+75010000018  Articulo_18            42
+75010000341  Articulo_341           42
+75010000308  Articulo_308           43
+75010000104  Articulo_104           44
+75010000004  Articulo_4             45
+75010000419  Articulo_419           45
+75010000325  Articulo_325           47
+75010000189  Articulo_189           48
+                               info
+------------------------------------------------------------------
+=== CONSULTA 5: Proveedores y cantidad de productos que surten ===
+Identificador      proveedor           Ciudad       productos_surte
+-------------  -----------------  ----------------  ---------------
+7              Luis Cruz          Puebla                         18
+44             Sofía Cruz         Guadalajara                    18
+29             Alejandro García   Ciudad de México               17
+41             Luis López         Ciudad de México               17
+10             Rosa González      Monterrey                      17
+6              Ana Ramírez        Ciudad de México               16
+40             Javier López       Guadalajara                    16
+49             Rosa López         Monterrey                      16
+15             Carlos Ramírez     Puebla                         14
+16             Gabriela Martínez  Monterrey                      14
