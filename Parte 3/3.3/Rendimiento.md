@@ -33,7 +33,7 @@ ANALYZE incluir_rendimiento;
 
 * **Total de renglones iniciales:** `120,000` (tiempo de creación e inserción inicial: `5 s 930 ms`).
 
-![Creación y conteo de 120,000 filas](Cap_Conultas3/C1.jpeg)
+![Creación y conteo de 120,000 filas](Cap_Consultas3/C1.jpeg)
 
 ### Selección del parámetro de búsqueda
 
@@ -65,7 +65,7 @@ WHERE cod_barra = '750100000001';
 * **Planning Time:** `0.328 ms`
 * **Execution Time:** **`20.913 ms`**
 
-![EXPLAIN ANALYZE sin índice](Cap_Conultas3/C3.jpeg)
+![EXPLAIN ANALYZE sin índice](Cap_Consultas3/C3.jpeg)
 
 ---
 
@@ -87,7 +87,7 @@ WHERE cod_barra = '750100000001';
 * **Planning Time:** `0.928 ms`
 * **Execution Time:** **`2.266 ms`**
 
-![EXPLAIN ANALYZE con índice](Cap_Conultas3/C4.jpeg)
+![EXPLAIN ANALYZE con índice](Cap_Consultas3/C4.jpeg)
 
 ---
 
@@ -121,7 +121,7 @@ WHERE LOWER(cod_barra) = LOWER('TU_COD_BARRA');
 * **Execution Time:** **`168.726 ms`** (*Planning Time:* `26.634 ms`)
 * **¿Por qué no usa el índice?:** El índice `idx_incluir_rend_cod_barra` es un árbol B-Tree construido sobre los valores exactos sin transformar de `cod_barra`. Al envolver la columna en una función (`LOWER(cod_barra)`), la condición deja de ser *sargable* (*Search ARGument ABLE*): el motor no puede navegar directamente por las claves ordenadas del árbol y se ve obligado a evaluar la función fila por fila recorriendo toda la tabla (`Seq Scan`), degradando el tiempo de ejecución a `168.726 ms` (más de $74\times$ más lento que la consulta indexada). *(Para que usara índice en ese caso se requeriría un índice funcional `CREATE INDEX ... ON incluir_rendimiento (LOWER(cod_barra))`)*.
 
-![EXPLAIN ANALYZE sin uso de índice](Cap_Conultas3/C5.jpeg)
+![EXPLAIN ANALYZE sin uso de índice](Cap_Consultas3/C5.jpeg)
 
 ---
 
@@ -138,7 +138,7 @@ SELECT
 * **Tamaño de la tabla (`incluir_rendimiento`):** `7064 kB`
 * **Tamaño del índice (`idx_incluir_rend_cod_barra`):** `912 kB` (representa aproximadamente el $12.9\%$ del espacio ocupado por la tabla base).
 
-![Tamaño de tabla e índice](Cap_Conultas3/C6.jpeg)
+![Tamaño de tabla e índice](Cap_Consultas3/C6.jpeg)
 
 ### Tiempo de `INSERT` masivo con el índice activo
 
@@ -157,4 +157,4 @@ FROM generate_series(1, 25000) AS g;
 * **Tiempo total de ejecución:** **`466 ms`** (`0.466 segundos`).
 * **Análisis del impacto:** Aunque el índice acelera las lecturas en un factor de $9.23\times$, introduce un costo adicional en espacio en disco (`912 kB`) y penaliza las operaciones de escritura (`INSERT`, `UPDATE`, `DELETE`), ya que PostgreSQL debe insertar cada nuevo registro tanto en el *heap* de la tabla como mantener balanceada la estructura del árbol B-Tree.
 
-![INSERT masivo con índice activo](Cap_Conultas3/C7.jpeg)
+![INSERT masivo con índice activo](Cap_Consultas3/C7.jpeg)
