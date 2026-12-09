@@ -45,7 +45,7 @@ FROM productos
 LIMIT 5;
 ```
 
-![Muestra de productos](Cap_Conultas3/C2.jpeg)
+![Muestra de productos](Cap_Consultas3/C2.jpeg)
 
 ---
 
