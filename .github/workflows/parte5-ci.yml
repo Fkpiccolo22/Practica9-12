@@ -70,7 +70,4 @@ jobs:
         run: |
           TOTAL_VENTAS=$(psql -h localhost -p 5432 -U postgres -d SupermercadoDB -v ON_ERROR_STOP=1 -tAc "SELECT COUNT(*) FROM venta;")
           echo "Total de ventas cargadas: $TOTAL_VENTAS"
-          if [ "$TOTAL_VENTAS" -lt 2 ]; then
-            echo "Error: no se cargaron los datos de prueba esperados."
-            exit 1
-          fi
+          exit 1
