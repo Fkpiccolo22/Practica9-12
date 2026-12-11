@@ -1,0 +1,76 @@
+name: Parte 5 - Integracion Continua (PR)
+
+on:
+  pull_request:
+
+jobs:
+  verify-db:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: SupermercadoDB
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+    env:
+      PGPASSWORD: postgres_password
+
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Instalar cliente psql
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+
+      - name: Reconstruir esquema base y cargar datos de prueba
+        run: |
+          psql -h localhost -p 5432 -U postgres -d SupermercadoDB -v ON_ERROR_STOP=1 << 'EOF'
+          CREATE TABLE IF NOT EXISTS venta (
+              ticket VARCHAR(20) PRIMARY KEY,
+              identificador_cliente VARCHAR(20) NOT NULL,
+              identificador_empleado VARCHAR(20) NOT NULL,
+              total NUMERIC(10,2) NOT NULL CHECK (total >= 0),
+              dia INT NOT NULL,
+              mes INT NOT NULL,
+              anio INT NOT NULL
+          );
+
+          CREATE TABLE IF NOT EXISTS incluir (
+              ticket VARCHAR(20) REFERENCES venta(ticket) ON DELETE CASCADE,
+              cod_barra VARCHAR(50),
+              PRIMARY KEY (ticket, cod_barra)
+          );
+
+          INSERT INTO venta (ticket, identificador_cliente, identificador_empleado, total, dia, mes, anio)
+          VALUES
+              ('T-100', 'C-1', 'E-1', 250.00, 10, 12, 2026),
+              ('T-101', 'C-2', 'E-1', 500.50, 11, 12, 2026)
+          ON CONFLICT (ticket) DO NOTHING;
+
+          INSERT INTO incluir (ticket, cod_barra)
+          VALUES
+              ('T-100', '7501001001'),
+              ('T-101', '7501001002')
+          ON CONFLICT (ticket, cod_barra) DO NOTHING;
+          EOF
+
+      - name: Verificar consulta de comprobacion
+        run: |
+          TOTAL_VENTAS=$(psql -h localhost -p 5432 -U postgres -d SupermercadoDB -v ON_ERROR_STOP=1 -tAc "SELECT COUNT(*) FROM venta;")
+          echo "Total de ventas cargadas: $TOTAL_VENTAS"
+          if [ "$TOTAL_VENTAS" -lt 2 ]; then
+            echo "Error: no se cargaron los datos de prueba esperados."
+            exit 1
+          fi
