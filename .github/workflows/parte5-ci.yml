@@ -70,4 +70,5 @@ jobs:
         run: |
           TOTAL_VENTAS=$(psql -h localhost -p 5432 -U postgres -d SupermercadoDB -v ON_ERROR_STOP=1 -tAc "SELECT COUNT(*) FROM venta;")
           echo "Total de ventas cargadas: $TOTAL_VENTAS"
+
           exit 1
