@@ -151,7 +151,7 @@ CREATE TABLE Incluir (
 INSERT INTO Persona VALUES
     ('P-01', 'Ana', 'Maria', 'Lopez', 'Diaz', 'Cliente'),
     ('P-02', 'Luis', NULL, 'Hernandez', 'Ruiz', 'Empleado'),
-    ('P-03', 'Distribuidora', NULL, 'Norte', NULL, 'Proveedor')
+    ('P-03', 'Nestle', NULL, 'Mexico', NULL, 'Proveedor')
 ON CONFLICT (Identificador) DO NOTHING;
 
 INSERT INTO Cliente VALUES ('P-01') ON CONFLICT (Identificador) DO NOTHING;
@@ -159,8 +159,9 @@ INSERT INTO Empleado VALUES ('P-02', 'Cajero') ON CONFLICT (Identificador) DO NO
 INSERT INTO Proveedores VALUES ('P-03', 'Av. Central', 'CDMX', '120') ON CONFLICT (Identificador) DO NOTHING;
 
 INSERT INTO Productos VALUES
-    ('7501000001', 'Leche Entera 1L', 'Lala', 26.50),
-    ('7501000002', 'Pan de Caja', 'Bimbo', 48.00)
+    ('7501000001', 'Leche Entera 1L', 'Nestle', 26.50),
+    ('7501000002', 'Pan de Caja', 'Bimbo', 48.00),
+    ('7501000003', 'Yogurt Natural', 'Nestle', 26.50)
 ON CONFLICT (Cod_Barra) DO NOTHING;
 
 INSERT INTO Venta VALUES
@@ -175,20 +176,125 @@ EOF
 
 echo ""
 echo "4. Ejecutando consultas de la Parte 3 en orden..."
-echo "--- Consulta 1 ---"
-echo "Pregunta: Cuantas tablas existen en el esquema public?"
+
+echo "--- Consulta 11 (5.1) ---"
+echo "Pregunta: ¿Qué productos han sido incluidos en al menos un ticket de venta, mostrando el ticket, el código de barra, el nombre y el precio del producto?"
 run_psql_stdin << 'EOF'
-SELECT COUNT(*) AS total_tablas
-FROM information_schema.tables
-WHERE table_schema = 'public';
+SELECT i.ticket,
+       p.cod_barra,
+       p.nombre AS producto,
+       p.precio
+FROM productos p
+INNER JOIN incluir i
+    ON p.cod_barra = i.cod_barra
+ORDER BY i.ticket, p.cod_barra;
 EOF
 
-echo "--- Consulta 2 ---"
-echo "Pregunta: Cuales son las ventas registradas con su total?"
+echo "--- Consulta 12 (5.2) ---"
+echo "Pregunta: ¿Cuántas veces aparece cada producto del catálogo en la tabla incluir, incluyendo los productos que nunca se han registrado en ningún ticket?"
 run_psql_stdin << 'EOF'
-SELECT Ticket, Identificador_cliente, Total
-FROM Venta
-ORDER BY Ticket;
+SELECT p.cod_barra,
+       p.nombre AS producto,
+       p.precio,
+       COUNT(i.ticket) AS veces_incluido
+FROM productos p
+LEFT JOIN incluir i
+    ON p.cod_barra = i.cod_barra
+GROUP BY p.cod_barra, p.nombre, p.precio
+ORDER BY veces_incluido ASC, p.cod_barra;
+EOF
+
+echo "--- Consulta 13 (5.3) ---"
+echo "Pregunta: ¿Qué pares de productos distintos comparten exactamente el mismo precio?"
+run_psql_stdin << 'EOF'
+SELECT p1.cod_barra AS cod_barra_1,
+       p1.nombre AS producto_1,
+       p2.cod_barra AS cod_barra_2,
+       p2.nombre AS producto_2,
+       p1.precio
+FROM productos p1
+INNER JOIN productos p2
+    ON p1.precio = p2.precio
+   AND p1.cod_barra < p2.cod_barra
+ORDER BY p1.precio DESC, p1.cod_barra;
+EOF
+
+echo "--- Consulta 15 (6.1) ---"
+echo "Pregunta: ¿Qué códigos de barra están registrados en productos pero nunca aparecen en incluir?"
+run_psql_stdin << 'EOF'
+SELECT cod_barra
+FROM productos
+EXCEPT
+SELECT DISTINCT cod_barra
+FROM incluir
+ORDER BY cod_barra;
+EOF
+
+echo "--- Consulta 16 (6.2) ---"
+echo "Pregunta: ¿Qué códigos de barra aparecen tanto en productos como en incluir?"
+run_psql_stdin << 'EOF'
+SELECT cod_barra
+FROM productos
+INTERSECT
+SELECT DISTINCT cod_barra
+FROM incluir
+ORDER BY cod_barra;
+EOF
+
+echo "--- Consulta 17 (7.1) ---"
+echo "Pregunta: ¿Qué productos tienen un precio mayor al precio promedio de todo el catálogo?"
+run_psql_stdin << 'EOF'
+SELECT cod_barra, nombre, marca, precio
+FROM productos
+WHERE precio > (
+    SELECT AVG(precio)
+    FROM productos
+)
+ORDER BY precio DESC, cod_barra;
+EOF
+
+echo "--- Consulta 20 (8.1) ---"
+echo "Pregunta: ¿Cuál es el promedio de códigos de barra por ticket calculado a partir de la cantidad de líneas de cada ticket?"
+run_psql_stdin << 'EOF'
+SELECT ROUND(AVG(lineas_ticket)::numeric, 2) AS promedio_lineas_por_ticket
+FROM (
+    SELECT ticket, COUNT(*) AS lineas_ticket
+    FROM incluir
+    GROUP BY ticket
+) AS sub_tickets;
+EOF
+
+echo "--- Consulta 22 (9.1) ---"
+echo "Pregunta: ¿Qué productos tienen al menos una aparición registrada en incluir?"
+run_psql_stdin << 'EOF'
+SELECT p.cod_barra, p.nombre, p.precio
+FROM productos p
+WHERE EXISTS (
+    SELECT 1
+    FROM incluir i
+    WHERE i.cod_barra = p.cod_barra
+)
+ORDER BY p.cod_barra;
+EOF
+
+echo "--- Consulta 25 (10.1) ---"
+echo "Pregunta: ¿Cuáles son los 3 productos más caros dentro de cada marca?"
+run_psql_stdin << 'EOF'
+WITH productos_rankeados AS (
+    SELECT cod_barra,
+           nombre,
+           marca,
+           precio,
+           DENSE_RANK() OVER (
+               PARTITION BY marca
+               ORDER BY precio DESC NULLS LAST
+           ) AS posicion_precio
+    FROM productos
+)
+SELECT cod_barra, nombre, marca, precio, posicion_precio
+FROM productos_rankeados
+WHERE posicion_precio <= 3
+ORDER BY marca NULLS LAST, posicion_precio, cod_barra;
 EOF
 
 echo ""
@@ -202,18 +308,11 @@ if [ "$TABLAS_CREADAS" -lt 13 ]; then
   exit 1
 fi
 
-VENTAS_CARGADAS=$(docker exec -i "$DB_CONTAINER" psql -U "$DB_USER" -d "$DB_NAME" -v ON_ERROR_STOP=1 -tAc "
-SELECT COUNT(*) FROM Venta;
-")
-
-if [ "$VENTAS_CARGADAS" -lt 1 ]; then
-  echo "Error: no hay ventas cargadas en la tabla Venta."
+if docker exec -i "$DB_CONTAINER" psql -U "$DB_USER" -d "$DB_NAME" -tAc "
+INSERT INTO Productos VALUES ('7501999999', 'Precio Invalido', 'Test', -10.00);
+" >/dev/null 2>&1; then
+  echo "Error: la restriccion CHECK (Precio >= 0) no rechazo un precio negativo."
   exit 1
 fi
-
-echo "Parte 5 completada sin errores."
-#     END IF;
-#   END \$\$;
-# "
 
 echo "Parte 5 completada sin errores."
